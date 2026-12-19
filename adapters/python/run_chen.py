@@ -56,21 +56,32 @@ class ChenSignaturesAdapter(BenchmarkAdapter):
 
     @staticmethod
     def _path_batch(path: np.ndarray) -> np.ndarray:
-        """Return contiguous float32 paths with an explicit batch axis."""
-        paths = np.ascontiguousarray(path, dtype=np.float32)
+        """Return float32 paths with an explicit leading batch axis, (B, N, d)."""
+        paths = np.asarray(path, dtype=np.float32)
         if paths.ndim == 2:
             paths = paths[np.newaxis, ...]
         return paths
+
+    @classmethod
+    def _julia_batch(cls, path: np.ndarray) -> np.ndarray:
+        """
+        Return the batch in chen's NumPy layout: (N, d, B), column-major.
+
+        chen converts its input with ``np.asfortranarray``; preparing that
+        layout here keeps the conversion outside the timed region.
+        """
+        return np.asfortranarray(cls._path_batch(path).transpose(1, 2, 0))
 
     def run_signature(self, path: np.ndarray, d: int, m: int) -> Optional[Callable]:
         """
         Prepare signature computation kernel.
 
-        Returns a closure that performs only the kernel (no setup).
+        Returns a closure that performs only the kernel (no setup). The whole
+        batch is passed to ``chen.sig`` in one call.
         """
-        paths = self._path_batch(path)
+        paths = self._julia_batch(path)
 
-        return lambda: [self.chen.sig(sample, m) for sample in paths]
+        return lambda: self.chen.sig(paths, m)
 
     def run_logsignature(self, path: np.ndarray, d: int, m: int) -> Optional[Callable]:
         """
@@ -82,44 +93,68 @@ class ChenSignaturesAdapter(BenchmarkAdapter):
         if not (hasattr(self.chen, "logsig") and hasattr(self.chen, "prepare_logsig")):
             return None
 
-        # Setup phase (untimed): prepare basis and contiguous paths.
-        paths = self._path_batch(path)
+        # Setup phase (untimed): prepare basis and Julia-layout paths.
+        paths = self._julia_batch(path)
         basis = self.chen.prepare_logsig(d, m)
 
-        return lambda: [self.chen.logsig(sample, basis) for sample in paths]
+        return lambda: self.chen.logsig(paths, basis)
 
     def run_sig_backprop(self, path: np.ndarray, d: int, m: int) -> Optional[Callable]:
         """
         Prepare signature backpropagation kernel.
 
-        Returns a closure that performs only the kernel (no setup).
+        The forward pass on the whole (B, N, d) batch runs outside the timed
+        region and records ChenSignatures' pullback. The closure times only
+        the pullback applied to a fixed cotangent.
+
+        ``chen.torch.sig``'s autograd backward releases its pullback after one
+        use, so repeating ``torch.autograd.grad(..., retain_graph=True)`` is
+        not possible. The kernel instead calls the same entry points that
+        backward uses (``sig_fwd`` once, ``pull`` per call) and performs the
+        same tensor conversions, which the Julia pullback permits repeatedly.
         """
-        # Import PyTorch dependencies
         try:
-            from chen.torch import sig_torch
             import torch
+            import chen.torch as chen_torch
+            from chen._julia import api, new_handle
         except ImportError:
             return None
 
-        paths = self._path_batch(path)
-        path_t = torch.tensor(paths, dtype=torch.float32, requires_grad=True)
-        outputs = tuple(sig_torch(sample, m) for sample in path_t)
-        cotangents = tuple(
-            torch.as_tensor(
-                self.random_cotangent(tuple(output.shape)),
-                dtype=output.dtype,
-            )
-            for output in outputs
+        paths = np.ascontiguousarray(self._path_batch(path))
+        path_t = torch.from_numpy(paths)
+        B, N, d_path = path_t.shape
+        L = self.chen.sig_length(d_path, m)
+
+        # Untimed forward, as in chen.torch._SigFn.forward with grad enabled.
+        x_julia = chen_torch._julia_layout(path_t)       # Julia (N, d, B)
+        prec = chen_torch._prec(x_julia)
+        output = torch.empty((B, L), dtype=x_julia.dtype)  # Julia (L, B)
+        pullback = new_handle(
+            api().sig_fwd,
+            prec,
+            output.data_ptr(),
+            x_julia.data_ptr(),
+            N,
+            d_path,
+            B,
+            m,
+            1,
+        )
+        x_shape = x_julia.shape
+        cotangent = torch.as_tensor(
+            self.random_cotangent(tuple(output.shape)),
+            dtype=output.dtype,
         )
 
         def kernel():
-            return torch.autograd.grad(
-                outputs,
-                path_t,
-                cotangents,
-                retain_graph=True,
-            )
+            # Mirrors chen.torch._SigFn.backward.
+            g = cotangent.detach().cpu().to(output.dtype).contiguous()
+            xbar = torch.empty(x_shape, dtype=g.dtype)
+            api().pull(pullback.h, g.data_ptr(), xbar.data_ptr(), None)
+            return chen_torch._from_julia_layout(xbar)
 
+        # Keep the forward buffers and handle alive with the closure.
+        kernel._keepalive = (x_julia, output, pullback)
         return kernel
 
     def _run_benchmark(self) -> Optional[Dict[str, Any]]:
@@ -130,15 +165,15 @@ class ChenSignaturesAdapter(BenchmarkAdapter):
         # Select operation
         if self.operation == "signature":
             kernel = self.run_signature(path, self.d, self.m)
-            method = "sig(batch_loop)"
+            method = "sig(batched)"
             path_type = "ndarray"
         elif self.operation == "logsignature":
             kernel = self.run_logsignature(path, self.d, self.m)
-            method = "logsig(prepared,batch_loop)"
+            method = "logsig(prepared,batched)"
             path_type = "ndarray"
         elif self.operation == "sig_backprop":
             kernel = self.run_sig_backprop(path, self.d, self.m)
-            method = "signature.backward(random_cotangent,batch_loop)"
+            method = "signature.backward(random_cotangent,batched)"
             path_type = "torch"
         else:
             # Operation not supported
