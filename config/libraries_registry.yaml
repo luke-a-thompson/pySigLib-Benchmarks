@@ -246,6 +246,9 @@ libraries:
     extras:
       - chen-signatures
     backend: cpu
+    env:
+      # One Julia thread per core; chen threads across the batch.
+      CHEN_JULIA_THREADS: "{cpu_count}"
     operations:
       - signature
       - logsignature

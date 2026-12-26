@@ -20,16 +20,15 @@ wheels = [
 
 [[package]]
 name = "chen-signatures"
-version = "0.2.4"
+version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "juliacall" },
     { name = "juliapkg" },
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/f7/ee536e0fe6abd878351962f942c829e117e6b26960ca0680010926062950/chen_signatures-0.2.4.tar.gz", hash = "sha256:cfca1919baca4cb972890eea7cbd2d010f3dbeb40623b430ea79a1ddbe14e09b", size = 9035, upload-time = "2025-11-30T16:55:18.71Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/42/a3/d66edfce9dc4213b0fdcc5770854aa77129ff8f489dd1870221cb4e231c2/chen_signatures-0.8.1.tar.gz", hash = "sha256:1f6935f52ce16cf7d8dc9f5e518a0cb5ade6cbfec73b00e17ddc82adf054616a", size = 24322, upload-time = "2026-12-17T19:05:30.255Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/69/bc/479414e5838724e4229033dfdd9039a89d3f0bedc8dd293fde5385efb61b/chen_signatures-0.2.4-py3-none-any.whl", hash = "sha256:8055768e82abc22f2d1e3a6ead153258c84b6fa4ad3a24978b457a59a2e4aa7d", size = 6867, upload-time = "2025-11-30T16:55:17.568Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/a9/dd185c080f66caac7d15dc7a75a8934876a91c4cc5b6a8827a865738e3af/chen_signatures-0.8.1-py3-none-any.whl", hash = "sha256:f19bdeee36561e6482a65567c30092f748279bebee9a302c36e0e198e7c7aa6a", size = 17190, upload-time = "2026-12-17T19:05:29.346Z" },
 ]
 
 [[package]]
@@ -402,20 +401,8 @@ wheels = [
 ]
 
 [[package]]
-name = "juliacall"
-version = "0.9.34"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "juliapkg" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/52/b4fd93f15ffb29ef12074214472baf132c7726713852c13cf864370267b7/juliacall-0.9.34.tar.gz", hash = "sha256:7c1a531d5c81abccc640d9af33b45823a5cc1ce611d13fe34d64a321c490709b", size = 498323, upload-time = "2026-05-18T14:13:00.703Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/59/f3/77f85bfac22ee84b231ee8b147cdd948f679edf7d5a622acf9169d2a9b63/juliacall-0.9.34-py3-none-any.whl", hash = "sha256:ac75b718a25357343d9be86981e5e5b7551621f3d2d5f58a815b852793857f41", size = 12407, upload-time = "2026-05-18T14:13:02.382Z" },
-]
-
-[[package]]
 name = "juliapkg"
-version = "0.1.23"
+version = "0.1.28"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock" },
@@ -423,9 +410,9 @@ dependencies = [
     { name = "tomli" },
     { name = "tomlkit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/c9/827f4575c3bed01255ed646bb4dc4cade483a6710d7869d2fadb2f549c59/juliapkg-0.1.23.tar.gz", hash = "sha256:b61cc55a9d6c99643b22915920c614cfd28e70ca1dadf72f7ee2327d36e66477", size = 23434, upload-time = "2026-02-16T11:34:35.758Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ce/b1/965f7b066df488d7328fb448cf09b5647d2958266742e8e124239135c9fb/juliapkg-0.1.28.tar.gz", hash = "sha256:24f3ca545263e090f57521f47900bbb94ee7ebc9d91c55c82e4148aaf1b58e36", size = 27403, upload-time = "2026-10-24T21:24:35.341Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/86/9d/1f4495bf047e61e904a69242941aca04ad3c7453639d9019c5d8facb3862/juliapkg-0.1.23-py3-none-any.whl", hash = "sha256:195eb0986d83c7e4df7781290d1158e5dd8809dada634ff2e8196ea16608f1a0", size = 21890, upload-time = "2026-02-16T11:34:34.481Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/18/5b8ebec81b05ce0bf355118992cdb94a97cdfe19e60662f99e2059e61b73/juliapkg-0.1.28-py3-none-any.whl", hash = "sha256:e09640eb5d3465eda0ea40fda912048cc06f34e1a3880eb9e46f4e2c836d8d48", size = 23609, upload-time = "2026-10-24T21:24:34.26Z" },
 ]
 
 [[package]]
@@ -731,6 +718,7 @@ dependencies = [
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f7/a2/c96163a0fff1839c0c9548bbdeae7b853b867009e33b9b9264adc238b1cf/nvidia_cublas_cu12-12.9.2.10-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:5572131a59c3eebeeb1c4c8144f772d49372c20124916e072a0e3fc30df421d5", size = 575012079, upload-time = "2026-04-08T18:51:47.303Z" },
     { url = "https://files.pythonhosted.org/packages/cb/c0/0a517bfe63ccd3b92eb254d264e28fca3c7cab75d07daea315250fb1bf73/nvidia_cublas_cu12-12.9.2.10-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:e4f53a8ca8c5d6e8c492d0d0a3d565ecb59a751b19cfdaa4f6da0ab2104c1702", size = 581240110, upload-time = "2026-04-08T18:52:31.532Z" },
+    { url = "https://files.pythonhosted.org/packages/20/e2/fc9a0e985249d873150276d5afb02e39a66817fedbf1a385724393e505ed/nvidia_cublas_cu12-12.9.2.10-py3-none-win_amd64.whl", hash = "sha256:623f43027d40d44ceadf0043f002bd25cf353e8f13ce90b9a87057019f560661", size = 553162896, upload-time = "2026-04-08T18:53:10.035Z" },
 ]
 
 [[package]]
@@ -785,6 +773,7 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b8/85/e4af82cc9202023862090bfca4ea827d533329e925c758f0cde964cb54b7/nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:210cf05005a447e29214e9ce50851e83fc5f4358df8b453155d5e1918094dcb4", size = 89568129, upload-time = "2025-06-05T20:02:41.973Z" },
     { url = "https://files.pythonhosted.org/packages/64/eb/c2295044b8f3b3b08860e2f6a912b702fc92568a167259df5dddb78f325e/nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:096d4de6bda726415dfaf3198d4f5c522b8e70139c97feef5cd2ca6d4cd9cead", size = 44528905, upload-time = "2025-06-05T20:02:29.754Z" },
+    { url = "https://files.pythonhosted.org/packages/52/de/823919be3b9d0ccbf1f784035423c5f18f4267fb0123558d58b813c6ec86/nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-win_amd64.whl", hash = "sha256:72972ebdcf504d69462d3bcd67e7b81edd25d0fb85a2c46d3ea3517666636349", size = 76408187, upload-time = "2025-06-05T20:12:27.819Z" },
 ]
 
 [[package]]
@@ -1430,8 +1419,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "chen-signatures", marker = "extra == 'all'", specifier = "==0.2.4" },
-    { name = "chen-signatures", marker = "extra == 'chen-signatures'", specifier = "==0.2.4" },
+    { name = "chen-signatures", marker = "extra == 'all'", specifier = "==0.8.1" },
+    { name = "chen-signatures", marker = "extra == 'chen-signatures'", specifier = "==0.8.1" },
     { name = "cmake", marker = "extra == 'all'", specifier = ">=3.24" },
     { name = "cmake", marker = "extra == 'pathsig'", specifier = ">=3.24" },
     { name = "iisignature", marker = "extra == 'iisignature'" },

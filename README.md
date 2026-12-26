@@ -3,6 +3,14 @@
 Benchmarks signature, log-signature, differentiation, branched-signature, and
 signature-kernel implementations through a common adapter interface.
 
+Based on [aleCombi/sig-benchmarks](https://github.com/aleCombi/sig-benchmarks)
+by Alessandro Combi, whose commits form the start of this repository's history.
+That code is used under the MIT License; its copyright and permission notice is
+reproduced in [`LICENSE-sig-benchmarks`](LICENSE-sig-benchmarks). Alessandro's
+current harness lives in
+[ChenSignatures.jl/benchmark](https://github.com/aleCombi/ChenSignatures.jl/tree/master/benchmark),
+with weekly results at <https://aleCombi.github.io/ChenSignatures.jl/benchmarks>.
+
 The suite measures steady-state `float32` kernel latency. Compilation, process
 startup, path generation, and input conversion are outside the timed region.
 Batched timings cover the complete batch, not one path.
@@ -158,9 +166,16 @@ paper sweep YAML to change its package list or parameter grid.
 
 Important comparison notes:
 
-- `signature-rs` and `chen-signatures` use explicit Python batch
-  loops because their public APIs are single-path. Their timings include that
-  loop overhead.
+- `signature-rs` uses an explicit Python batch loop because its public API is
+  single-path. Its timings include that loop overhead.
+- `chen-signatures` receives the whole batch in one call: `chen.sig` and
+  `chen.logsig` on an `(N, d, B)` column-major array, prepared outside timing,
+  and Julia threads across the batch (`CHEN_JULIA_THREADS` is set to the core
+  count). Its backprop forward runs on the `(B, N, d)` batch outside timing,
+  and each measured call applies ChenSignatures' recorded pullback through the
+  entry point `chen.torch`'s backward uses, because that backward releases the
+  pullback after one use. Results from versions before 0.8.1 (methods ending
+  in `batch_loop`) are not comparable.
 - The direct-BCH log-signature sweep compares `pysiglib` method 3, iisignature's compiled `C` method, `signature-rs`, and log-signatures-pytorch's `bch_sparse` method. `iisignature` and `signature-rs` contribute forward results only because they do not expose BCH backpropagation.
 - JAX kernels compile during warmup and synchronize every measured call.
 - `log-signatures-pytorch` uses eager CPU execution and compiled GPU execution.

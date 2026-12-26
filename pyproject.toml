@@ -16,7 +16,7 @@ dev = [
 
 [project.optional-dependencies]
 chen-signatures = [
-    "chen-signatures==0.2.4",
+    "chen-signatures==0.8.1",
     "torch",
 ]
 iisignature = [
@@ -72,7 +72,7 @@ tensordev = [
     "tensordev==0.0.2",
 ]
 all = [
-    "chen-signatures==0.2.4",
+    "chen-signatures==0.8.1",
     # "iisignature",
     "cmake>=3.24",
     "jax[cuda]",
